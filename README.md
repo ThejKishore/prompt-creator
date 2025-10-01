@@ -35,6 +35,35 @@ After the server starts, Streamlit will open your default browser at a local URL
 - Provide an Example Topic
 - Copy the concatenated prompt from the "Final Prompt" textarea
 
+## Docker
+A slim Python Docker image is provided with Streamlit, FastAPI, Pydantic, Pandas, and Azure SDKs preinstalled, along with system CA certificates for outbound HTTPS.
+
+Build the image:
+
+- docker build -t prompt-template:slim .
+
+Run the Streamlit app (port 8501):
+
+- docker run --rm -p 8501:8501 prompt-template:slim
+
+Optional: run a FastAPI app (if you add one) on port 8000 instead of Streamlit:
+
+- docker run --rm -p 8000:8000 --entrypoint uvicorn prompt-template:slim your_module:app --host 0.0.0.0 --port 8000
+
+### Docker Compose
+Build and run using docker-compose (builds and tags image as `prompt-template:slim`):
+
+- docker compose build
+- docker compose up
+
+Override ports if needed, e.g.:
+
+- docker compose run -p 8502:8501 app
+
+Notes:
+- The image is based on python:3.11-slim-bookworm and installs `ca-certificates` with `update-ca-certificates` so HTTPS requests (e.g., to Azure) succeed by default.
+- Installed Python packages (also mirrored in requirements.txt): streamlit, pydantic, pandas, fastapi, uvicorn[standard], azure-identity, azure-storage-blob.
+
 ## How to add a new prompt template
 Templates live in `streamlit_app/templates.py` as a dictionary named `TEMPLATES`. Each template is a nested object with three fields: `context`, `standard`, and `output_format`.
 
@@ -70,8 +99,9 @@ Notes:
 - streamlit_app/
   - app.py — Streamlit UI
   - templates.py — All prompt templates (TEMPLATES dict)
-- requirements.txt — Python dependencies (Streamlit)
-- app/ — Legacy FastAPI prototype (not required to run the app)
+- requirements.txt — Python dependencies
+- Dockerfile — Build a slim Python image with Streamlit, FastAPI, Pydantic, Pandas, Azure SDKs, and CA certs preinstalled
+- .dockerignore — Exclude local files from the Docker build context
 
 ## Troubleshooting
 - Port already in use: pass a different port
